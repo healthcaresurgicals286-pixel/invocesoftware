@@ -10,7 +10,7 @@ A small Express app for the HCS invoice UI, backed by Neon Postgres. It stores i
 4. Start the app with `npm start`, then open `http://localhost:3000`.
 5. Enter the same `APP_API_KEY` in the app's connection dialog.
 
-The server creates its tables and indexes on startup. The first access requires the database to be reachable. For deployment, run this Node app on a private server/managed Node host and set `DATABASE_URL`, `APP_API_KEY`, and optionally `PORT` as environment variables. Serve the app and `/api` from the same origin; do not deploy the browser files alone and expose a Neon connection string.
+The server creates its tables and indexes on startup. The first access requires the database to be reachable. GitHub Pages serves only the static files and does not run `server.js`; deploy this Node app to Render, Railway, Fly.io, or another Node host, set `DATABASE_URL`, `APP_API_KEY`, and optionally `PORT`, then enter that public server URL in the app's **Server URL** field. Do not deploy `.env` or a Neon connection string to GitHub Pages.
 
 ## Features
 

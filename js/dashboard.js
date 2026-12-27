@@ -2,12 +2,21 @@ const appData = { parties: [], products: [], invoices: [], payments: [], payment
 let currentView = 'invoice';
 let editingRecordId = null;
 
+function getApiBaseUrl() {
+    const saved = localStorage.getItem('invoiceApiBaseUrl');
+    if (saved) return saved.replace(/\/$/, '');
+    if (window.location.protocol === 'http:' && window.location.hostname === 'localhost') return window.location.origin;
+    return '';
+}
+
 function apiFetch(path, options = {}) {
     const key = localStorage.getItem('invoiceApiKey');
     const headers = { ...(options.headers || {}) };
     if (key) headers.Authorization = `Bearer ${key}`;
     if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-    return fetch(path, { ...options, headers }).then(async response => {
+    const baseUrl = getApiBaseUrl();
+    const requestUrl = baseUrl ? `${baseUrl}${path}` : path;
+    return fetch(requestUrl, { ...options, headers }).then(async response => {
         if (response.status === 401) showAccessKeyDialog();
         if (!response.ok) {
             const result = await response.json().catch(() => ({}));
@@ -19,7 +28,9 @@ function apiFetch(path, options = {}) {
 
 function showAccessKeyDialog() {
     document.getElementById('accessKeyDialog').hidden = false;
-    document.getElementById('accessKeyInput').focus();
+    const apiBaseInput = document.getElementById('apiBaseInput');
+    if (apiBaseInput) apiBaseInput.value = getApiBaseUrl() || (window.location.hostname === 'localhost' ? window.location.origin : '');
+    document.getElementById(apiBaseInput && !apiBaseInput.value ? 'apiBaseInput' : 'accessKeyInput').focus();
 }
 
 async function initializeWorkspace() {
@@ -30,6 +41,9 @@ async function initializeWorkspace() {
     });
     document.getElementById('accessKeyForm').addEventListener('submit', async event => {
         event.preventDefault();
+        const apiBaseInput = document.getElementById('apiBaseInput');
+        const apiBaseUrl = apiBaseInput ? apiBaseInput.value.trim().replace(/\/$/, '') : '';
+        if (apiBaseUrl) localStorage.setItem('invoiceApiBaseUrl', apiBaseUrl);
         localStorage.setItem('invoiceApiKey', document.getElementById('accessKeyInput').value.trim());
         try {
             await refreshData();
@@ -63,7 +77,9 @@ async function initializeWorkspace() {
         const button = event.target.closest('[data-party-id]');
         if (button) selectParty(button.dataset.partyId);
     });
-    if (!localStorage.getItem('invoiceApiKey')) showAccessKeyDialog();
+    const apiBaseInput = document.getElementById('apiBaseInput');
+    if (apiBaseInput) apiBaseInput.value = getApiBaseUrl() || (window.location.hostname === 'localhost' ? window.location.origin : '');
+    if (!localStorage.getItem('invoiceApiKey') || (!getApiBaseUrl() && window.location.hostname !== 'localhost')) showAccessKeyDialog();
     else {
         try { await refreshData(); }
         catch (error) { showConnection(false, error.message); showAccessKeyDialog(); }
