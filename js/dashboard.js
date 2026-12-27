@@ -8,7 +8,7 @@ function getApiBaseUrl() {
     const saved = localStorage.getItem('invoiceApiBaseUrl');
     if (saved) return saved.replace(/\/$/, '');
     if (window.location.hostname === 'localhost') return window.location.origin;
-    if (window.location.hostname.endsWith('github.io')) return deployedApiBaseUrl;
+    if (window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:') return deployedApiBaseUrl;
     return '';
 }
 
@@ -35,7 +35,7 @@ function showAccessKeyDialog() {
     const apiBaseLabel = document.getElementById('apiBaseLabel');
     if (apiBaseInput) {
         apiBaseInput.value = getApiBaseUrl() || (window.location.hostname === 'localhost' ? window.location.origin : '');
-        if (window.location.hostname.endsWith('github.io')) {
+        if (window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:') {
             apiBaseInput.style.display = 'none';
             if (apiBaseLabel) apiBaseLabel.style.display = 'none';
         }

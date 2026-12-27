@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GST Invoice - HCS Enterprises</title>
     <script>
-        if (window.location.hostname.endsWith('github.io')) document.documentElement.classList.add('github-pages');
-        if (window.location.protocol === 'file:') {
-            window.location.replace('http://localhost:3000/');
+        if (window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:') {
+            document.documentElement.classList.add('github-pages');
         }
     </script>
     <link rel="stylesheet" href="css/style.css">
