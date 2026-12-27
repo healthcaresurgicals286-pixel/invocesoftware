@@ -2,10 +2,13 @@ const appData = { parties: [], products: [], invoices: [], payments: [], payment
 let currentView = 'invoice';
 let editingRecordId = null;
 
+const deployedApiBaseUrl = 'https://invocesoftware.onrender.com';
+
 function getApiBaseUrl() {
     const saved = localStorage.getItem('invoiceApiBaseUrl');
     if (saved) return saved.replace(/\/$/, '');
-    if (window.location.protocol === 'http:' && window.location.hostname === 'localhost') return window.location.origin;
+    if (window.location.hostname === 'localhost') return window.location.origin;
+    if (window.location.hostname.endsWith('github.io')) return deployedApiBaseUrl;
     return '';
 }
 
@@ -29,7 +32,14 @@ function apiFetch(path, options = {}) {
 function showAccessKeyDialog() {
     document.getElementById('accessKeyDialog').hidden = false;
     const apiBaseInput = document.getElementById('apiBaseInput');
-    if (apiBaseInput) apiBaseInput.value = getApiBaseUrl() || (window.location.hostname === 'localhost' ? window.location.origin : '');
+    const apiBaseLabel = document.getElementById('apiBaseLabel');
+    if (apiBaseInput) {
+        apiBaseInput.value = getApiBaseUrl() || (window.location.hostname === 'localhost' ? window.location.origin : '');
+        if (window.location.hostname.endsWith('github.io')) {
+            apiBaseInput.style.display = 'none';
+            if (apiBaseLabel) apiBaseLabel.style.display = 'none';
+        }
+    }
     document.getElementById(apiBaseInput && !apiBaseInput.value ? 'apiBaseInput' : 'accessKeyInput').focus();
 }
 

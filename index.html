@@ -187,7 +187,7 @@
         <form id="accessKeyForm" class="dialog-card">
             <span class="eyebrow">DATABASE ACCESS</span><h2>Connect your workspace</h2>
             <p>Enter the app access key configured on your private server. It is remembered for this app origin.</p>
-            <label for="apiBaseInput">Server URL</label><input id="apiBaseInput" type="url" placeholder="https://your-server.example.com">
+            <label for="apiBaseInput" id="apiBaseLabel">Server URL</label><input id="apiBaseInput" type="url" placeholder="https://your-server.example.com">
             <label for="accessKeyInput">Access key</label><input id="accessKeyInput" type="password" autocomplete="current-password" required>
             <div class="dialog-actions"><button type="button" class="btn btn-secondary" id="cancelAccessKey">Cancel</button><button class="btn btn-primary" type="submit">Connect</button></div>
             <small>Server URL is required on GitHub Pages. The server needs DATABASE_URL and APP_API_KEY configured in its environment.</small>
