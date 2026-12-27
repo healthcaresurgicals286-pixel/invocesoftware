@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Invoice - HCS Enterprises</title>
+    <script>
+        if (window.location.protocol === 'file:') {
+            window.location.replace('http://localhost:3000/');
+        }
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="app-sidebar" aria-label="Main navigation">
+            <div class="sidebar-brand"><span class="brand-mark">H</span><div><strong>HCS</strong><small>Invoice Desk</small></div></div>
+            <div class="sidebar-label">WORKSPACE</div>
+            <button class="nav-btn active" data-view="invoice"><span>＋</span> New Invoice</button>
+            <button class="nav-btn" data-view="invoices"><span>▤</span> Invoices <b id="invoiceCountBadge">0</b></button>
+            <button class="nav-btn" data-view="payments"><span>₹</span> Payments</button>
+            <div class="sidebar-label">DIRECTORY</div>
+            <button class="nav-btn" data-view="parties"><span>♧</span> Parties <b id="partyCountBadge">0</b></button>
+            <button class="nav-btn" data-view="products"><span>▦</span> Products <b id="productCountBadge">0</b></button>
+            <div class="sidebar-spacer"></div>
+            <div class="connection-indicator"><i id="connectionDot"></i><span id="connectionLabel">Connecting…</span></div>
+            <button class="nav-btn settings-btn" id="accessKeyBtn"><span>⚙</span> Access settings</button>
+        </aside>
+        <main class="app-main">
+            <div class="view-heading" id="viewHeading"><div><span class="eyebrow">WORKSPACE</span><h1>New invoice</h1></div><div class="top-bar">
+                <button id="noGstBtn" class="no-gst-toggle-btn" onclick="toggleNoGst()">No GST Bill</button>
+            </div></div>
+            <section id="dashboardView" class="dashboard-view" hidden></section>
+            <div class="invoice-container" id="invoiceView">
+        <!-- TOP HEADER - 2 Column Layout -->
+        <div class="header">
+            <!-- LEFT - Logo + Shop Details -->
+            <div class="header-left">
+                <div class="shop-section">
+                    <img src="HCS.jpg" alt="HCS Logo" class="logo-img" id="logoBox">
+                    <div class="shop-details">
+                        <div class="shop-name">HCS Enterprises</div>
+                        <div class="shop-phone">📞 7680944286</div>
+                        <div class="shop-address">Opposite Bank Of Baroda, Gudimalkapur Road,<br>Mehdipatnam, Hyderabad</div>
+                        <div class="shop-gstin">GSTIN: 36DBAPS4860J2Z9</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT - GST INVOICE Title + Meta -->
+            <div class="header-center">
+                <div class="invoice-title">GST INVOICE</div>
+                <div class="invoice-meta">
+                    <div class="meta-line">
+                        <span class="meta-label">Invoice No:</span>
+                        <input type="text" id="invoiceNumber" value="00001" class="meta-input">
+                    </div>
+                    <div class="meta-line">
+                        <span class="meta-label">Date:</span>
+                        <input type="date" id="invoiceDate" class="meta-input date-input">
+                    </div>
+                    <div class="meta-line">
+                        <span class="meta-label">Due Date:</span>
+                        <input type="date" id="dueDate" class="meta-input date-input">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PARTY DETAILS SECTION - Separate from header -->
+        <div class="party-section">
+            <div class="party-box">
+                <div class="party-row">
+                    <span class="party-label">Party Name:</span>
+                    <div class="autocomplete-wrap"><input type="text" id="partyName" placeholder="Enter party name" class="party-input" autocomplete="off"><div id="partySuggestions" class="suggestions"></div></div>
+                </div>
+                <div class="party-row">
+                    <span class="party-label">Phone No:</span>
+                    <input type="text" id="partyPhone" placeholder="Enter phone number" class="party-input">
+                </div>
+                <div class="party-row">
+                    <span class="party-label">Address:</span>
+                    <input type="text" id="partyAddress" placeholder="Enter address" class="party-input">
+                </div>
+                <div class="party-row" id="partyGSTRow">
+                    <span class="party-label">DL/GST No:</span>
+                    <input type="text" id="partyGST" placeholder="Enter DL/GST number" class="party-input">
+                </div>
+            </div>
+        </div>
+
+        <!-- ITEMS TABLE -->
+        <div class="items-section">
+            <table class="invoice-table" id="invoiceTable">
+                <thead>
+                    <tr>
+                        <th width="3%">Sl No</th>
+                        <th width="15%">Product Name</th>
+                        <th width="10%">HSN Code</th>
+                        <th width="6%">Size</th>
+                        <th width="7%">Qty</th>
+                        <th width="8%">MRP</th>
+                        <th width="8%">Rate</th>
+                        <th width="6%">Disc%</th>
+                        <th width="8%">Amount</th>
+                        <th width="6%">Disc2%</th>
+                        <th width="5%" class="sgst-head">SGST%</th>
+                        <th width="5%" class="cgst-head">CGST%</th>
+                        <th width="10%">Total</th>
+                        <th width="3%"></th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows will be added dynamically -->
+                </tbody>
+            </table>
+            <div class="table-controls">
+                <button class="add-row-btn" onclick="addRow()">+ Add Item</button>
+            </div>
+        </div>
+
+        <!-- TOTALS SECTION -->
+        <div class="totals-section">
+            <div class="totals-table">
+                <div class="total-row">
+                    <span>Sub Total:</span>
+                    <span id="subTotal">0.00</span>
+                </div>
+                <div class="total-row disc-total-row" id="discTotalRow">
+                    <span>Total Discount:</span>
+                    <span id="totalDiscount">0.00</span>
+                </div>
+                <div class="total-row" id="totalSGSTRow">
+                    <span>Total SGST:</span>
+                    <span id="totalSGST">0.00</span>
+                </div>
+                <div class="total-row" id="totalCGSTRow">
+                    <span>Total CGST:</span>
+                    <span id="totalCGST">0.00</span>
+                </div>
+                <div class="total-row grand-total">
+                    <span>Grand Total:</span>
+                    <span id="grandTotal">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCANNER + SUMMARY ROW -->
+        <div class="summary-block">
+            <div class="scanner-section">
+                <img src="upi scanner.jpeg" alt="UPI Scanner" class="scanner-img">
+            </div>
+            <div class="footer">
+                <div class="footer-section" id="taxSummarySection">
+                    <h4>Tax Summary</h4>
+                    <div class="tax-details">
+                        <span>SGST: ₹<span id="footerSGST">0.00</span></span>
+                        <span>CGST: ₹<span id="footerCGST">0.00</span></span>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Discount Summary</h4>
+                    <div class="discount-summary">
+                        Total Disc: ₹<span id="footerDiscount">0.00</span>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Net Payable Amount</h4>
+                    <div class="net-amount">
+                        ₹<span id="netAmount">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="actions">
+            <button class="btn btn-primary" onclick="saveInvoice()">Save Invoice</button>
+            <button class="btn btn-secondary" onclick="loadInvoice()">Load Invoice</button>
+            <button class="btn btn-print" onclick="saveAsPDF()">Save as PDF</button>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="accessKeyDialog" class="dialog-backdrop" hidden>
+        <form id="accessKeyForm" class="dialog-card">
+            <span class="eyebrow">DATABASE ACCESS</span><h2>Connect your workspace</h2>
+            <p>Enter the app access key configured on your private server. It is remembered for this app origin.</p>
+            <label for="accessKeyInput">Access key</label><input id="accessKeyInput" type="password" autocomplete="current-password" required>
+            <div class="dialog-actions"><button type="button" class="btn btn-secondary" id="cancelAccessKey">Cancel</button><button class="btn btn-primary" type="submit">Connect</button></div>
+            <small>Server setup requires DATABASE_URL and APP_API_KEY in its environment.</small>
+        </form>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
